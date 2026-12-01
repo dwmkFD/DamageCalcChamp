@@ -74,7 +74,6 @@ namespace DamageCalcChamp.Shared.Models
             AddPokemonMove("あくまのキッス", "ノーマル", 0, 0, 75, 10, false, false, false, 0, false, false, false, false, false, "相手を2～4ターン(実質1～3ターン)の間『ねむり』状態にする。");
             AddPokemonMove("あくむ", "ゴースト", 0, 0, 100, 15, false, false, false, 0, false, false, false, false, false, "相手が『ねむり』状態の時、『あくむ』状態にする。『あくむ』状態になると、毎ターン、HPが最大HPの1/4ずつ減る。ただし『ねむり』状態から覚めると『あくむ』状態も解かれる。");
             AddPokemonMove("アクロバット", "ひこう", 1, 55, 100, 15, true, false, false, 0, false, false, false, false, false, "自分が道具を持っていない時、威力が2倍になる。");
-            AddPokemonMove("あさのひざし", "ノーマル", 0, 0, 0, 5, false, false, false, 0, false, false, false, false, false, "HPが、天気が通常の時は最大HPの1/2、『にほんばれ』の時は最大HPの2/3、『あめ』『あられ』『すなあらし』の時は最大HPの1/4回復する。");
             AddPokemonMove("あさのひざし", "ノーマル", 0, 0, 0, 5, false, false, false, 0, false, false, false, false, false, "HPが、天気が通常の時は最大HPの1/2、『にほんばれ』の時は最大HPの2/3、『あめ』『ゆき』『すなあらし』の時は最大HPの1/4回復する。");
             AddPokemonMove("アシストギア", "はがね", 0, 0, 0, 20, false, false, false, 0, false, false, false, true, false, "自分と味方全体の特性『プラス』『マイナス』のポケモンの『こうげき』『とくこう』を1段階ずつ上げる。なお、『ダイウォール』は貫通しない。");
             AddPokemonMove("アシストパワー", "エスパー", 2, 20, 100, 10, false, false, false, 0, false, false, false, false, false, "自分のいずれかの能力ランクが1つ上がる度に威力が20上がる。");
