@@ -3,8 +3,31 @@
     <DialogContent>
         <MudContainer Style="max-height: 300px; overflow-y: scroll">
             <MudGrid>
+                @if (convertedDetail != null)
+                {
+                    @* ダイマックス技・Z技に変換された技: 変換後の情報を先に表示する *@
+                    <MudItem lg="4" xs="4">
+                        <MudText>@convertedDetail.Name</MudText>
+                        <MudText Typo="Typo.caption">@convertedDetail.Kind</MudText>
+                    </MudItem>
+                    <MudItem lg="8" xs="8">@convertedDetail.StrExp</MudItem>
+                    <MudItem lg="4" xs="4">威力：@convertedDetail.Power</MudItem>
+                    <MudItem lg="4" xs="4">タイプ：@convertedDetail.Type</MudItem>
+                    <MudItem lg="4" xs="4" />
+                    <MudItem lg="12" xs="12"><MudDivider /></MudItem>
+                }
+                @if (moveDetail != null)
+                {
                 <MudItem lg="4" xs="4">
-                    <MudText>@damageDetail.Key</MudText>
+                    @if (convertedDetail != null)
+                    {
+                        <MudText Typo="Typo.caption">元の技</MudText>
+                        <MudText>@moveDetail.Name</MudText>
+                    }
+                    else
+                    {
+                        <MudText>@damageDetail.Key</MudText>
+                    }
                 </MudItem>
                 <MudItem lg="8" xs="8">@moveDetail.StrExp</MudItem>
                 <MudItem lg="4" xs="4">威力：@moveDetail.Power</MudItem>
@@ -31,6 +54,7 @@
                         <span>音技</span>
                     }
                 </MudItem>
+                }
                 <MudItem lg="4" xs="4">通常ダメージ</MudItem>
                 <MudItem lg="8" xs="8" />
                 <MudItem lg="12" xs="12">
@@ -59,7 +83,8 @@
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
 
     [Parameter] public KeyValuePair<string, List<long>> damageDetail { get; set; }
-    [Parameter] public DamageCalcChamp.Shared.Models.PokemonMove moveDetail { get; set; }
+    [Parameter] public DamageCalcChamp.Shared.Models.PokemonMove? moveDetail { get; set; }
+    [Parameter] public DamageCalcChamp.Shared.Models.ConvertedMoveInfo? convertedDetail { get; set; }
     private List<long> damage_normal = new List<long>();
     private List<long> damage_critical = new List<long>();
 
