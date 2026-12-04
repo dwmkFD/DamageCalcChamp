@@ -32,6 +32,11 @@ namespace DamageCalcChamp.Shared.Models
         public static bool Gravity, WonderRoom, PlasmaShower, FairyAura, DarkAura, AuraBreak;
         public static int SelectedBattleStyle, SelectedWeatherSettings, SelectedFieldSettings;
 
+        // ダイマックス技・Z技に変換した技の情報（キー: 計算結果のキー。例「ダイジェット（ブレイブバード）」）
+        // 詳細ダイアログで、変換後の技名・威力・追加効果と、元の技の情報を両方表示するために使う。
+        // キーに変換後と元の技名が両方含まれ、内容はキーだけで決まるので、攻撃側/防御側の計算をまたいで共有して問題ない
+        public Dictionary<string, ConvertedMoveInfo> ConvertedMoves { get; } = new();
+
         // 攻撃側から見た天候を返す（0:なし 1:晴れ 2:雨 3:砂嵐 4:雪）
         // 特性メガソーラーのポケモンが攻撃する時は、実際の天候に関わらず晴れとして扱う。
         // 実際に場の天候が変わるわけではないため、防御側の特性・こだいかっせい・フラワーギフト等は SelectedWeatherSettings のまま判定すること。
@@ -1559,11 +1564,13 @@ namespace DamageCalcChamp.Shared.Models
 
                 // Zワザ時は技名をZ技名に書き換える（↑この処理と一緒にやれば良いような気もするが…）
                 string orgMoveName = "";
+                string zMoveName = "";
                 if ( atk.Options[26] && move.Category != 0 )
                 {
                     CalcZMovePower( move, atk.Name, out string zName );
                     if ( zName != move.Name ) // 実際に変換があった時だけ書き換える
                     {
+                        zMoveName = zName;
                         orgMoveName = move.Name; // 元の技名をバックアップ
                         move.Name = $"{zName}（{move.Name}）";    // Z技名に書き換え
                     }
@@ -1911,6 +1918,10 @@ namespace DamageCalcChamp.Shared.Models
                     result_critical[move.Name][i] /= 4096;
                     result_critical[move.Name][i] *= 4096;
                 }
+
+                // ダイマックス技名・Z技の表示用に、タイプ変化（スキン系特性・うるおいボイス等）を反映した後のタイプを控えておく
+                // （この直後で元のタイプに戻すため、STEP15 では move.Type ではなくこちらを使う）
+                string convertedMoveType = move.Type;
 
                 // STEP9-LAST-1. スキン系補正を適用した技のタイプをノーマルに戻す
                 if ( isSkinAbility )
@@ -2349,6 +2360,30 @@ namespace DamageCalcChamp.Shared.Models
                 }
                 result[move.Name].AddRange(result_critical[move.Name] );
                 result[move.Name].Add( (long)tmp_exp );
+
+                /* STEP15. ダイマックス技・Z技に変換した技の情報を記録する */
+                // ダイマックス技は、スキン系特性などでタイプが変わった後のタイプ(convertedMoveType)で技名が決まる。
+                // 計算途中の技名による判定に影響しないよう、計算がすべて終わってから結果のキーを「ダイマックス技名（元の技名）」に付け替える
+                bool isMaxMove = ( atk.Options[25] || atk.Options[28] ) && move.Category != 0
+                    && move.Name.StartsWith( "キョダイ" ) == false && orgMoveName.IsNullOrEmpty();
+                if ( isMaxMove )
+                {
+                    var ( maxName, maxKind ) = MaxMoveTable.GetMaxMove( convertedMoveType, atk.Options[28], atk.Name );
+                    string maxKey = $"{maxName}（{move.Name}）";
+                    result[maxKey] = result[move.Name];
+                    result.Remove( move.Name );
+                    ConvertedMoves[maxKey] = new ConvertedMoveInfo {
+                        Kind = maxKind, Name = maxName, Type = convertedMoveType, Power = power,
+                        StrExp = MaxMoveTable.GetEffect( maxName ), OriginalName = move.Name,
+                    };
+                }
+                else if ( orgMoveName.IsNullOrEmpty() == false )
+                {
+                    ConvertedMoves[move.Name] = new ConvertedMoveInfo {
+                        Kind = "Z技", Name = zMoveName, Type = convertedMoveType, Power = power,
+                        OriginalName = orgMoveName,
+                    };
+                }
 
                 /* LAST STEP. 計算結果を結果配列に突っ込む */
                 /* LAST STEP2. 後始末 */

@@ -73,8 +73,11 @@
 
     private void OpenDamageDialog( KeyValuePair<string, List<long>> d )
     {
-        var move = damage.MoveManager.GetMoveInfo(d.Key);
-        var parameters = new DialogParameters<DamageCalcChamp.Client.Pages.DamageDialog> { { x => x.damageDetail, d }, { y => y.moveDetail, move } };
+        // ダイマックス技・Z技に変換されている場合は、変換後の情報と元の技の情報を両方渡す
+        damage.ConvertedMoves.TryGetValue( d.Key, out var converted );
+        var move = damage.MoveManager.GetMoveInfo( converted?.OriginalName ?? d.Key );
+        var parameters = new DialogParameters<DamageCalcChamp.Client.Pages.DamageDialog> {
+            { x => x.damageDetail, d }, { y => y.moveDetail, move }, { z => z.convertedDetail, converted } };
         DialogService.Show<DamageCalcChamp.Client.Pages.DamageDialog>("ダメージ詳細", parameters );
     }
 }
